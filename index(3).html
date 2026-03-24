@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>许小莓财务管理</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;}
+:root{
+--bg:#f5f4f0;--card:#fff;--border:#e4e2dc;--text:#1d1c19;--muted:#8a887e;
+--accent:#2d7d5f;--accent-light:#e9f5ee;--accent-dark:#1e5a42;
+--red:#c44b3f;--red-light:#fdf0ee;
+--green:#2d7d5f;--green-light:#e9f5ee;
+--amber:#b5720a;--amber-light:#fef6e6;
+--blue:#2c6fbd;--blue-light:#eaf1fb;
+--radius:10px;--shadow:0 1px 4px rgba(0,0,0,.06);
+}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom);}
+input,select,textarea,button{font-family:inherit;font-size:13px;border:none;outline:none;background:none;}
+input[type="text"],input[type="number"],input[type="date"],input[type="month"],select,textarea{
+  border:1px solid var(--border);border-radius:6px;padding:7px 10px;background:var(--card);width:100%;
+  -webkit-appearance:none;appearance:none;
+}
+input[type="number"]{-moz-appearance:textfield;}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' stroke='%238a887e' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:26px;}
+
+.app{max-width:1200px;margin:0 auto;min-height:100vh;}
+
+/* Header */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.hdr h1{font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.hdr h1 .ico{font-size:18px;}
+.hdr-info{font-size:11px;color:var(--muted);margin-top:2px;}
+.hdr-r{display:flex;gap:8px;align-items:center;}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:4px;padding:7px 14px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid var(--border);background:var(--card);color:var(--text);}
+.btn:active{transform:scale(.97);}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn.pri:active{background:var(--accent-dark);}
+.btn.danger{background:var(--red);color:#fff;border-color:var(--red);}
+.btn.sm{padding:5px 10px;font-size:12px;}
+.btn.xs{padding:3px 8px;font-size:11px;border-radius:5px;}
+
+/* Tabs */
+.tabs{display:flex;gap:0;overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-bottom:1px solid var(--border);padding:0 12px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:10px 14px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .15s;flex-shrink:0;}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600;}
+.tab:active{background:var(--bg);}
+
+/* Panels */
+.panel{display:none;padding:16px;}
+.panel.on{display:block;}
+
+/* Cards */
+.box{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;}
+.box-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);}
+.box-hd h3{font-size:14px;font-weight:600;}
+.box-bd{padding:14px;}
+
+/* Stat cards */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);}
+.stat .lbl{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.stat .val{font-size:20px;font-weight:700;}
+.stat .val.green{color:var(--green);}
+.stat .val.red{color:var(--red);}
+.stat .val.amber{color:var(--amber);}
+.stat .val.blue{color:var(--blue);}
+
+/* Tables */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;padding:8px 10px;font-weight:600;color:var(--muted);font-size:12px;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+td input,td select{border:none;padding:4px 0;font-size:13px;width:100%;min-width:60px;background:transparent;}
+td input:focus,td select:focus{background:var(--accent-light);border-radius:4px;padding:4px 6px;}
+
+/* Month record cards (mobile-friendly) */
+.month-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;}
+.month-card-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg);cursor:pointer;}
+.month-card-hd h4{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.month-card-hd .tag{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500;}
+.tag.settled{background:var(--green-light);color:var(--green);}
+.tag.pending{background:var(--amber-light);color:var(--amber);}
+.tag.overdue{background:var(--red-light);color:var(--red);}
+.tag.none{background:var(--bg);color:var(--muted);border:1px solid var(--border);}
+.month-card-bd{padding:12px 14px;display:none;}
+.month-card-bd.open{display:block;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.field-row.three{grid-template-columns:1fr 1fr 1fr;}
+.field label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;}
+.month-summary{display:flex;gap:14px;font-size:12px;color:var(--muted);}
+.month-summary .amt{font-weight:600;color:var(--text);}
+
+/* Enterprise card */
+.ent-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow);}
+.ent-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(135deg,var(--accent-light),var(--card));border-bottom:1px solid var(--border);}
+.ent-hd h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.ent-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--border);}
+.ent-stat{text-align:center;}
+.ent-stat .lbl{font-size:10px;color:var(--muted);}
+.ent-stat .val{font-size:15px;font-weight:700;}
+
+/* Filter bar */
+.fbar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap;font-size:12px;}
+.fbar label{color:var(--muted);flex-shrink:0;}
+.fbar select,.fbar input{width:auto;min-width:100px;font-size:12px;padding:5px 8px;}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--card);border-radius:12px;max-width:500px;width:100%;max-height:80vh;overflow-y:auto;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,.15);}
+.modal h3{font-size:16px;margin-bottom:16px;}
+.modal .field{margin-bottom:12px;}
+.modal .field label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+
+/* Responsive */
+/* Sync status */
+.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;}
+.sync-dot.on{background:#2d7d5f;animation:pulse 2s infinite;}
+.sync-dot.off{background:#c44b3f;}
+.sync-dot.loading{background:#b5720a;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.sync-bar{display:flex;align-items:center;gap:6px;padding:6px 16px;background:var(--accent-light);border-bottom:1px solid var(--border);font-size:12px;color:var(--accent-dark);}
+.sync-bar.off{background:var(--amber-light);color:var(--amber);}
+.sync-bar .link{color:var(--blue);text-decoration:underline;cursor:pointer;}
+.setup-steps{counter-reset:step;padding:0;list-style:none;}
+.setup-steps li{counter-increment:step;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6;}
+.setup-steps li::before{content:counter(step);display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center;margin-right:8px;}
+.setup-steps code{background:var(--bg);padding:2px 6px;border-radius:4px;font-size:12px;word-break:break-all;}
+@media(max-width:600px){
+  .stats{grid-template-columns:1fr 1fr;}
+  .ent-stats{grid-template-columns:repeat(3,1fr);gap:4px;}
+  .field-row{grid-template-columns:1fr;}
+  .field-row.three{grid-template-columns:1fr;}
+  .hdr h1{font-size:14px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="hdr">
+    <div>
+      <h1><span class="ico">🍓</span>许小莓财务管理</h1>
+      <div class="hdr-info" id="save-info">已保存</div>
+    </div>
+    <div class="hdr-r">
+      <button class="btn sm" onclick="openModal('modal-sync-setup')" id="sync-btn">⚙️ 云同步</button>
+      <button class="btn sm" onclick="exportData()">📥 导出</button>
+      <button class="btn sm" onclick="document.getElementById('imp-file').click()">📤 导入</button>
+      <input type="file" id="imp-file" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+
+  <!-- Sync status bar -->
+  <div class="sync-bar off" id="sync-bar">
+    <span class="sync-dot off" id="sync-dot"></span>
+    <span id="sync-msg">云同步未配置 — 数据仅保存在本机</span>
+    <span class="link" onclick="openModal('modal-sync-setup')" style="margin-left:auto;">配置云同步</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" id="tab-bar">
+    <div class="tab on" data-i="0">📊 总览</div>
+    <div class="tab" data-i="1">🏢 企业客户</div>
+    <div class="tab" data-i="2">📋 配送记录</div>
+    <div class="tab" data-i="3">⏳ 待收款</div>
+    <div class="tab" data-i="4">🏫 学校</div>
+    <div class="tab" data-i="5">💳 外债供应商</div>
+    <div class="tab" data-i="6">👤 那志刚负债</div>
+    <div class="tab" data-i="7">💰 我方贷款</div>
+    <div class="tab" data-i="8">📦 运营成本</div>
+  </div>
+
+  <!-- Panels -->
+  <div class="panel on" id="p0"></div>
+  <div class="panel" id="p1"></div>
+  <div class="panel" id="p2"></div>
+  <div class="panel" id="p3"></div>
+  <div class="panel" id="p4"></div>
+  <div class="panel" id="p5"></div>
+  <div class="panel" id="p6"></div>
+  <div class="panel" id="p7"></div>
+  <div class="panel" id="p8"></div>
+</div>
+
+<!-- Add Enterprise Modal -->
+<div class="modal-overlay" id="modal-add-ent">
+  <div class="modal">
+    <h3>添加企业</h3>
+    <div class="field"><label>企业名称</label><input type="text" id="new-ent-name" placeholder="如：东直门"></div>
+    <div class="field"><label>联系人</label><input type="text" id="new-ent-contact" placeholder="联系人姓名"></div>
+    <div class="field"><label>联系电话</label><input type="text" id="new-ent-phone" placeholder="手机号"></div>
+    <div class="field"><label>备注</label><textarea id="new-ent-note" rows="2" placeholder="备注信息"></textarea></div>
+    <div class="actions">
+      <button class="btn" onclick="closeModal('modal-add-ent')">取消</button>
+      <button class="btn pri" onclick="confirmAddEnt()">确定添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Monthly Record Modal -->
+<div class="modal-overlay" id="modal-add-month">
+  <div class="modal">
+    <h3 id="modal-month-title">添加月度记录</h3>
+    <div class="field"><label>月份</label><input type="month" id="new-month-month"></div>
+    <div class="field"><label>配送金额（元）</label><input type="number" id="new-month-delivery" placeholder="本月配送总金额" step="0.01"></div>
+    <div class="field"><label>首次配送日期</label><input type="date" id="new-month-start-date"></div>
+    <div class="field"><label>末次配送日期</label><input type="date" id="new-month-end-date"></div>
+    <div class="field"><label>账单周期</label>
+      <select id="new-month-cycle">
+        <option value="月">月结</option>
+        <option value="半月">半月结</option>
+        <option value="周">周结</option>
+        <option value="次">每次结</option>
+      </select>
+    </div>
+    <div class="field"><label>预计结账日期</label><input type="date" id="new-month-due"></div>
+    <div class="field"><label>实际收款（元）</label><input type="number" id="new-month-received" placeholder="已收到的金额" step="0.01"></div>
+    <div class="field"><label>备注</label><textarea id="new-month-note" rows="2" placeholder="如：3月因节假日减少了2天配送"></textarea></div>
+    <div class="actions">
+      <button class="btn" onclick="closeModal('modal-add-month')">取消</button>
+      <button class="btn pri" onclick="confirmAddMonth()">确定</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<!-- Cloud Sync Setup Modal -->
+<div class="modal-overlay" id="modal-sync-setup">
+  <div class="modal" style="max-width:560px;">
+    <h3>☁️ 云同步设置</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">配置后所有打开此页面的人共享同一份数据，任何人修改都会实时同步。</p>
+    <div class="field">
+      <label>Supabase 项目 URL</label>
+      <input type="text" id="cfg-url" placeholder="https://xxxxx.supabase.co">
+    </div>
+    <div class="field">
+      <label>Supabase anon 公钥</label>
+      <input type="text" id="cfg-key" placeholder="eyJhbGciOi...">
+    </div>
+    <div class="actions" style="margin-bottom:16px;">
+      <button class="btn" onclick="closeModal('modal-sync-setup')">取消</button>
+      <button class="btn danger" onclick="clearSyncConfig()">清除配置</button>
+      <button class="btn pri" onclick="saveSyncConfig()">保存并连接</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <button class="btn sm" onclick="getShareLink()" style="flex:1;">🔗 复制分享链接（含配置）</button>
+      <button class="btn sm" onclick="cloudLoad().then(()=>renderAll())" style="flex:1;">🔄 手动刷新云端数据</button>
+    </div>
+    <details style="font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:12px;">
+      <summary style="cursor:pointer;font-weight:600;color:var(--text);margin-bottom:10px;">📖 5分钟配置教程（免费）</summary>
+      <ol class="setup-steps">
+        <li>打开 <a href="https://supabase.com" target="_blank" style="color:var(--blue);">supabase.com</a>，用 GitHub 或邮箱注册（免费）</li>
+        <li>点击 <strong>New Project</strong>，填个名字（如 xiaomei），设置数据库密码，区域选 <strong>Northeast Asia (Tokyo)</strong> 或最近的</li>
+        <li>等项目创建完成后，点左侧 <strong>SQL Editor</strong>，粘贴以下代码并点 <strong>Run</strong>：
+          <div style="background:var(--bg);border-radius:6px;padding:10px;margin-top:6px;overflow-x:auto;"><code style="white-space:pre;font-size:11px;display:block;">create table shared_data (
+  id text primary key default 'xiaomei',
+  data jsonb default '{}'::jsonb,
+  updated_at timestamptz default now()
+);
+
+alter table shared_data enable row level security;
+
+create policy "Allow all" on shared_data
+  for all using (true) with check (true);
+
+insert into shared_data (id, data) values ('xiaomei', '{}'::jsonb);</code></div>
+        </li>
+        <li>点左侧 <strong>Settings → API</strong>，复制 <strong>Project URL</strong> 和 <strong>anon public</strong> 密钥，粘贴到上面的输入框</li>
+        <li>点击"保存并连接"，看到绿色状态就成功了！把页面链接发给同事即可</li>
+      </ol>
+      <p style="margin-top:10px;padding:8px;background:var(--amber-light);border-radius:6px;color:var(--amber);">💡 提示：同事打开链接后也需要在"云同步"里填入相同的 URL 和密钥，或者你可以把配置好的 index.html 文件直接发给他们（配置会写入文件）</p>
+    </details>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'xiaomei_finance_v5';
+const SYNC_CFG_KEY = 'xiaomei_sync_config';
+let currentTab = 0;
+let editingEntId = null;
+let editingMonthIdx = -1;
+let syncTimer = null;
+let isSyncing = false;
+
+// ============================================================
+// CLOUD SYNC CONFIG
+// ============================================================
+function getSyncConfig(){
+  try{ return JSON.parse(localStorage.getItem(SYNC_CFG_KEY)) || null; }catch(e){ return null; }
+}
+function setSyncConfig(url, key){
+  localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({url:url.replace(/\/$/,''), key}));
+}
+function clearSyncConfig(){
+  localStorage.removeItem(SYNC_CFG_KEY);
+  updateSyncUI(false);
+  closeModal('modal-sync-setup');
+  document.getElementById('cfg-url').value='';
+  document.getElementById('cfg-key').value='';
+}
+function saveSyncConfig(){
+  const url = document.getElementById('cfg-url').value.trim();
+  const key = document.getElementById('cfg-key').value.trim();
+  if(!url || !key){ alert('请填写 URL 和密钥'); return; }
+  setSyncConfig(url, key);
+  closeModal('modal-sync-setup');
+  cloudLoad().then(ok=>{
+    if(ok) updateSyncUI(true, '已连接，数据已同步');
+    else updateSyncUI(false, '连接失败，请检查配置');
+  });
+}
+function updateSyncUI(connected, msg){
+  const bar = document.getElementById('sync-bar');
+  const dot = document.getElementById('sync-dot');
+  const msgEl = document.getElementById('sync-msg');
+  if(connected){
+    bar.className='sync-bar'; dot.className='sync-dot on';
+    msgEl.textContent = msg || '☁️ 云同步已连接 — 所有人共享同一份数据';
+  } else {
+    bar.className='sync-bar off'; dot.className='sync-dot off';
+    msgEl.textContent = msg || '云同步未配置 — 数据仅保存在本机';
+  }
+}
+function setSyncLoading(msg){
+  document.getElementById('sync-dot').className='sync-dot loading';
+  document.getElementById('sync-msg').textContent = msg || '正在同步...';
+}
+
+// ============================================================
+// CLOUD SAVE / LOAD (Supabase REST API)
+// ============================================================
+async function cloudSave(){
+  const cfg = getSyncConfig();
+  if(!cfg) return;
+  if(isSyncing) return;
+  isSyncing = true;
+  setSyncLoading('正在上传...');
+  try{
+    const resp = await fetch(cfg.url + '/rest/v1/shared_data?id=eq.xiaomei', {
+      method: 'PATCH',
+      headers: {
+        'apikey': cfg.key,
+        'Authorization': 'Bearer '+cfg.key,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({ data: D, updated_at: new Date().toISOString() })
+    });
+    if(resp.ok){
+      updateSyncUI(true, '☁️ 已同步 ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}));
+    } else {
+      updateSyncUI(true, '⚠️ 上传失败('+resp.status+')，稍后重试');
+    }
+  }catch(e){
+    updateSyncUI(true, '⚠️ 网络错误，稍后重试');
+  }
+  isSyncing = false;
+}
+
+async function cloudLoad(){
+  const cfg = getSyncConfig();
+  if(!cfg) return false;
+  setSyncLoading('正在下载...');
+  try{
+    const resp = await fetch(cfg.url + '/rest/v1/shared_data?id=eq.xiaomei&select=data,updated_at', {
+      headers: {
+        'apikey': cfg.key,
+        'Authorization': 'Bearer '+cfg.key
+      }
+    });
+    if(!resp.ok){ updateSyncUI(false, '连接失败('+resp.status+')'); return false; }
+    const rows = await resp.json();
+    if(rows.length && rows[0].data && Object.keys(rows[0].data).length){
+      D = Object.assign(defaultData(), rows[0].data);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(D));
+      renderAll();
+      updateSyncUI(true, '☁️ 已同步 — 数据来自云端');
+      return true;
+    }
+    // Cloud is empty, upload local data
+    await cloudSave();
+    return true;
+  }catch(e){
+    updateSyncUI(false, '网络错误，无法连接');
+    return false;
+  }
+}
+
+function debouncedCloudSave(){
+  if(syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(()=>cloudSave(), 1500);
+}
+
+// ============================================================
+// DATA DEFAULTS
+// ============================================================
+
+function defaultData(){
+  return {
+    corps: [],       // {id, name, contact, phone, note, months:[{month,delivery,startDate,endDate,cycle,dueDate,received,note}]}
+    schools: [],     // {id, name, contact, months:[{month,amount,received,note}]}
+    deliveries: [],  // {id,date,type,client,content,amount,received,note}
+    debts: [],       // {id,name,total,paid,lastPayDate,note}
+    nzgDebts: [],    // {id,type,name,total,paid,monthly,dueDate,note}
+    myLoans: [],     // {id,type,name,total,paid,monthly,rate,dueDate,note}
+    costs: [],       // {id,name,amount,cycle,note}
+    est: {corpMonthly:0,schMonthly:0,costMonthly:0,debtTotal:0}
+  };
+}
+
+let D = defaultData();
+
+function load(){
+  try{
+    const s = localStorage.getItem(STORAGE_KEY);
+    if(s){ const d = JSON.parse(s); D = Object.assign(defaultData(), d); }
+  }catch(e){}
+  if(!D.corps) D.corps=[];
+  if(!D.schools) D.schools=[];
+  if(!D.deliveries) D.deliveries=[];
+  if(!D.debts) D.debts=[];
+  if(!D.nzgDebts) D.nzgDebts=[];
+  if(!D.myLoans) D.myLoans=[];
+  if(!D.costs || !D.costs.length) D.costs = defaultCosts();
+  if(!D.est) D.est={corpMonthly:0,schMonthly:0,costMonthly:0,debtTotal:0};
+}
+
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(D));
+  document.getElementById('save-info').textContent = '已保存 ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  debouncedCloudSave();
+}
+
+function defaultCosts(){
+  return [
+    {id:uid(),name:'小店房租',amount:0,cycle:'月',note:''},
+    {id:uid(),name:'自住房房租',amount:0,cycle:'月',note:''},
+    {id:uid(),name:'电动车',amount:0,cycle:'月',note:''},
+    {id:uid(),name:'人工工资',amount:0,cycle:'月',note:''},
+    {id:uid(),name:'进货成本',amount:0,cycle:'月',note:''},
+    {id:uid(),name:'包装材料',amount:0,cycle:'月',note:''},
+    {id:uid(),name:'水电费',amount:0,cycle:'月',note:''},
+    {id:uid(),name:'交通油费',amount:0,cycle:'月',note:''},
+    {id:uid(),name:'其他杂费',amount:0,cycle:'月',note:''},
+  ];
+}
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function fmt(v){return parseFloat(v)||0;}
+function yuan(v){return '¥'+fmt(v).toLocaleString('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function today(){return new Date().toISOString().slice(0,10);}
+function thisMonth(){return new Date().toISOString().slice(0,7);}
+
+// ============================================================
+// TAB NAVIGATION
+// ============================================================
+function go(i){
+  currentTab = i;
+  document.querySelectorAll('.tab').forEach((t,idx)=>t.classList.toggle('on',idx===i));
+  document.querySelectorAll('.panel').forEach((p,idx)=>p.classList.toggle('on',idx===i));
+  renderTab(i);
+}
+
+document.getElementById('tab-bar').addEventListener('click',e=>{
+  const t = e.target.closest('.tab');
+  if(t) go(parseInt(t.dataset.i));
+});
+
+function renderTab(i){
+  [r0,r1,r2,r3,r4,r5,r6,r7,r8][i]();
+}
+
+function renderAll(){ renderTab(currentTab); }
+
+// ============================================================
+// MODAL HELPERS
+// ============================================================
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+// ============================================================
+// 0. OVERVIEW
+// ============================================================
+function r0(){
+  // Calculate totals
+  let corpDelivery=0, corpReceived=0;
+  D.corps.forEach(c=>{
+    (c.months||[]).forEach(m=>{
+      corpDelivery+=fmt(m.delivery);
+      corpReceived+=fmt(m.received);
+    });
+  });
+
+  let schDelivery=0, schReceived=0;
+  D.schools.forEach(s=>{
+    (s.months||[]).forEach(m=>{
+      schDelivery+=fmt(m.amount);
+      schReceived+=fmt(m.received);
+    });
+  });
+
+  // Also from deliveries tab
+  D.deliveries.forEach(d=>{
+    // deliveries are separate quick records
+  });
+
+  const totalDelivery = corpDelivery + schDelivery;
+  const totalReceived = corpReceived + schReceived;
+  const totalPending = totalDelivery - totalReceived;
+
+  let debtRemain=0;
+  D.debts.forEach(d=>debtRemain+=fmt(d.total)-fmt(d.paid));
+  let nzgRemain=0;
+  D.nzgDebts.forEach(d=>nzgRemain+=fmt(d.total)-fmt(d.paid));
+  let myRemain=0;
+  D.myLoans.forEach(d=>myRemain+=fmt(d.total)-fmt(d.paid));
+  const totalDebt = debtRemain+nzgRemain+myRemain;
+
+  let monthlyCost=0;
+  D.costs.forEach(c=>{
+    const a=fmt(c.amount);
+    if(c.cycle==='月') monthlyCost+=a;
+    else if(c.cycle==='年') monthlyCost+=a/12;
+    else if(c.cycle==='季') monthlyCost+=a/3;
+  });
+
+  const hasData = totalDelivery>0 || D.corps.length>0 || D.schools.length>0;
+
+  const el = document.getElementById('p0');
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="lbl">企业数</div><div class="val">${D.corps.length}</div></div>
+      <div class="stat"><div class="lbl">累计配送</div><div class="val">${yuan(totalDelivery)}</div></div>
+      <div class="stat"><div class="lbl">累计实收</div><div class="val green">${yuan(totalReceived)}</div></div>
+      <div class="stat"><div class="lbl">累计待收</div><div class="val ${totalPending>0?'amber':'green'}">${yuan(totalPending)}</div></div>
+    </div>
+
+    <div class="box">
+      <div class="box-hd"><h3>💡 手动估算（无数据时可填）</h3></div>
+      <div class="box-bd">
+        <div class="field-row">
+          <div class="field">
+            <label>企业月均收入</label>
+            <input type="number" value="${D.est.corpMonthly}" onchange="D.est.corpMonthly=fmt(this.value);save();r0();" placeholder="0">
+          </div>
+          <div class="field">
+            <label>学校月均收入</label>
+            <input type="number" value="${D.est.schMonthly}" onchange="D.est.schMonthly=fmt(this.value);save();r0();" placeholder="0">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>月均运营成本</label>
+            <input type="number" value="${D.est.costMonthly}" onchange="D.est.costMonthly=fmt(this.value);save();r0();" placeholder="0">
+          </div>
+          <div class="field">
+            <label>总负债</label>
+            <input type="number" value="${D.est.debtTotal}" onchange="D.est.debtTotal=fmt(this.value);save();r0();" placeholder="0">
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:4px;">各模块有实际数据时自动替换估算值</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-hd"><h3>📊 收支概览</h3></div>
+      <div class="box-bd">
+        <canvas id="overview-chart" height="200"></canvas>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-hd"><h3>⚖️ 收支平衡分析</h3></div>
+      <div class="box-bd" id="balance-analysis"></div>
+    </div>
+
+    <div class="box">
+      <div class="box-hd"><h3>📈 各企业月度对比</h3></div>
+      <div class="box-bd">
+        <canvas id="corp-compare-chart" height="200"></canvas>
+      </div>
+    </div>
+  `;
+
+  // Draw charts
+  drawOverviewChart(totalDelivery, totalReceived, totalPending, monthlyCost, totalDebt);
+  drawBalanceAnalysis(corpDelivery, schDelivery, corpReceived, schReceived, monthlyCost, totalDebt);
+  drawCorpCompareChart();
+}
+
+let overviewChartInst=null, corpCompareChartInst=null;
+
+function drawOverviewChart(delivery, received, pending, cost, debt){
+  const canvas = document.getElementById('overview-chart');
+  if(!canvas) return;
+  if(overviewChartInst) overviewChartInst.destroy();
+
+  const estIncome = fmt(D.est.corpMonthly)+fmt(D.est.schMonthly);
+  const estCost = fmt(D.est.costMonthly);
+  const useEst = delivery===0 && estIncome>0;
+
+  const inc = useEst ? estIncome : (delivery/Math.max(1, getMonthSpan()));
+  const cst = (cost>0?cost:estCost);
+  const profit = inc - cst;
+
+  overviewChartInst = new Chart(canvas,{
+    type:'bar',
+    data:{
+      labels:['月收入','月成本','月净利润'],
+      datasets:[{
+        data:[inc, cst, profit],
+        backgroundColor:[profit>=0?'#2d7d5f':'#2d7d5f', '#c44b3f', profit>=0?'#2c6fbd':'#c44b3f'],
+        borderRadius:6,
+        barPercentage:0.5
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>yuan(ctx.raw)}}
+      },
+      scales:{
+        y:{beginAtZero:true,ticks:{callback:v=>'¥'+v}},
+        x:{grid:{display:false}}
+      }
+    }
+  });
+}
+
+function getMonthSpan(){
+  let months = new Set();
+  D.corps.forEach(c=>(c.months||[]).forEach(m=>months.add(m.month)));
+  D.schools.forEach(s=>(s.months||[]).forEach(m=>months.add(m.month)));
+  return Math.max(1, months.size);
+}
+
+function drawBalanceAnalysis(corpDel, schDel, corpRec, schRec, monthlyCost, totalDebt){
+  const el = document.getElementById('balance-analysis');
+  if(!el) return;
+
+  const estIncome = fmt(D.est.corpMonthly)+fmt(D.est.schMonthly);
+  const estCost = fmt(D.est.costMonthly);
+  const estDebt = fmt(D.est.debtTotal);
+
+  const span = getMonthSpan();
+  const hasRealData = (corpDel+schDel)>0;
+  const monthlyIncome = hasRealData ? (corpDel+schDel)/span : estIncome;
+  const cost = monthlyCost>0 ? monthlyCost : estCost;
+  const debt = totalDebt>0 ? totalDebt : estDebt;
+
+  const breakeven = cost;
+  const gap = monthlyIncome - cost;
+  const monthsToPayDebt = gap>0 && debt>0 ? Math.ceil(debt/gap) : 0;
+
+  el.innerHTML = `
+    <div class="stats" style="margin-bottom:14px;">
+      <div class="stat"><div class="lbl">收支平衡需月入</div><div class="val blue">${yuan(breakeven)}</div></div>
+      <div class="stat"><div class="lbl">当前月均收入</div><div class="val">${yuan(monthlyIncome)}</div></div>
+      <div class="stat"><div class="lbl">月净利润/缺口</div><div class="val ${gap>=0?'green':'red'}">${gap>=0?'+':''}${yuan(gap)}</div></div>
+      <div class="stat"><div class="lbl">${gap>0&&debt>0?'还清负债需':'负债总额'}</div><div class="val amber">${gap>0&&debt>0?monthsToPayDebt+'个月':yuan(debt)}</div></div>
+    </div>
+    ${gap<0?`<div style="background:var(--red-light);border-radius:8px;padding:12px;font-size:13px;color:var(--red);margin-bottom:12px;">
+      ⚠️ 当前每月亏损 ${yuan(Math.abs(gap))}，需增加收入或减少成本 ${yuan(Math.abs(gap))}/月才能收支平衡
+    </div>`:''}
+    ${gap>=0&&debt>0?`<div style="background:var(--green-light);border-radius:8px;padding:12px;font-size:13px;color:var(--green);margin-bottom:12px;">
+      ✅ 已实现收支平衡，每月结余 ${yuan(gap)}，约 ${monthsToPayDebt} 个月可还清全部负债
+    </div>`:''}
+    ${gap>=0&&debt===0?`<div style="background:var(--green-light);border-radius:8px;padding:12px;font-size:13px;color:var(--green);margin-bottom:12px;">
+      ✅ 收支平衡且无负债，每月净利润 ${yuan(gap)}
+    </div>`:''}
+    <p style="font-size:11px;color:var(--muted);">${hasRealData?'数据来源：各模块实际记录':'数据来源：手动估算值'}</p>
+  `;
+}
+
+function drawCorpCompareChart(){
+  const canvas = document.getElementById('corp-compare-chart');
+  if(!canvas) return;
+  if(corpCompareChartInst) corpCompareChartInst.destroy();
+
+  if(!D.corps.length){
+    canvas.parentElement.innerHTML='<p style="color:var(--muted);font-size:13px;text-align:center;padding:20px;">暂无企业数据</p>';
+    return;
+  }
+
+  // Collect all months
+  const monthSet = new Set();
+  D.corps.forEach(c=>(c.months||[]).forEach(m=>monthSet.add(m.month)));
+  const months = [...monthSet].sort();
+
+  if(!months.length){
+    canvas.parentElement.innerHTML='<p style="color:var(--muted);font-size:13px;text-align:center;padding:20px;">暂无月度记录</p>';
+    return;
+  }
+
+  const colors = ['#2d7d5f','#2c6fbd','#b5720a','#c44b3f','#7c3aed','#0891b2','#db2777'];
+  const datasets = D.corps.map((c,i)=>{
+    const data = months.map(m=>{
+      const rec = (c.months||[]).find(x=>x.month===m);
+      return rec ? fmt(rec.delivery) : 0;
+    });
+    return {
+      label: c.name,
+      data,
+      backgroundColor: colors[i%colors.length],
+      borderRadius: 4,
+      barPercentage: 0.7
+    };
+  });
+
+  corpCompareChartInst = new Chart(canvas,{
+    type:'bar',
+    data:{ labels: months.map(m=>m.replace('-','年')+'月'), datasets },
+    options:{
+      responsive:true,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},
+      scales:{
+        y:{beginAtZero:true,ticks:{callback:v=>'¥'+v},stacked:false},
+        x:{grid:{display:false},stacked:false}
+      }
+    }
+  });
+}
+
+
+// ============================================================
+// 1. ENTERPRISE CLIENTS (with monthly records)
+// ============================================================
+function r1(){
+  const el = document.getElementById('p1');
+  let totalDel=0, totalRec=0;
+  D.corps.forEach(c=>{
+    (c.months||[]).forEach(m=>{
+      totalDel+=fmt(m.delivery);
+      totalRec+=fmt(m.received);
+    });
+  });
+
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="lbl">企业数</div><div class="val">${D.corps.length}</div></div>
+      <div class="stat"><div class="lbl">累计配送</div><div class="val">${yuan(totalDel)}</div></div>
+      <div class="stat"><div class="lbl">累计实收</div><div class="val green">${yuan(totalRec)}</div></div>
+      <div class="stat"><div class="lbl">累计待收</div><div class="val ${totalDel-totalRec>0?'amber':'green'}">${yuan(totalDel-totalRec)}</div></div>
+    </div>
+    <div style="margin-bottom:14px;text-align:right;">
+      <button class="btn pri" onclick="openModal('modal-add-ent')">+ 添加企业</button>
+    </div>
+    <div id="ent-list"></div>
+  `;
+  renderEntList();
+}
+
+function renderEntList(){
+  const el = document.getElementById('ent-list');
+  if(!el) return;
+
+  if(!D.corps.length){
+    el.innerHTML='<div class="box"><div class="box-bd" style="text-align:center;color:var(--muted);padding:30px;">暂无企业，点击上方"添加企业"开始</div></div>';
+    return;
+  }
+
+  el.innerHTML = D.corps.map((c,ci)=>{
+    const months = (c.months||[]).sort((a,b)=>b.month.localeCompare(a.month));
+    let del=0, rec=0;
+    months.forEach(m=>{del+=fmt(m.delivery);rec+=fmt(m.received);});
+    const pend = del-rec;
+
+    return `
+    <div class="ent-card">
+      <div class="ent-hd">
+        <h3>🏢 ${esc(c.name)} ${c.contact?'<span style="font-size:12px;font-weight:400;color:var(--muted);">联系人：'+esc(c.contact)+'</span>':''}</h3>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" onclick="openAddMonth('${c.id}')">+ 添加月记录</button>
+          <button class="btn xs danger" onclick="delEnt('${c.id}')">删除</button>
+        </div>
+      </div>
+      <div class="ent-stats">
+        <div class="ent-stat"><div class="lbl">累计配送</div><div class="val">${yuan(del)}</div></div>
+        <div class="ent-stat"><div class="lbl">累计实收</div><div class="val" style="color:var(--green)">${yuan(rec)}</div></div>
+        <div class="ent-stat"><div class="lbl">待收</div><div class="val" style="color:${pend>0?'var(--amber)':'var(--green)'}">${pend>0?yuan(pend):'—'}</div></div>
+      </div>
+      ${months.length?months.map((m,mi)=>renderMonthCard(c.id,ci,m,mi)).join(''):`
+        <div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">暂无月度记录，点击"添加月记录"开始</div>
+      `}
+    </div>`;
+  }).join('');
+}
+
+function renderMonthCard(entId, ci, m, mi){
+  const pend = fmt(m.delivery)-fmt(m.received);
+  const isOverdue = m.dueDate && m.dueDate<today() && pend>0;
+  const statusTag = pend<=0?'<span class="tag settled">已结清</span>':(isOverdue?'<span class="tag overdue">逾期</span>':'<span class="tag pending">待收 '+yuan(pend)+'</span>');
+
+  return `
+  <div class="month-card" style="margin:0;border-radius:0;border-left:none;border-right:none;border-top:none;">
+    <div class="month-card-hd" onclick="toggleMonthCard(this)">
+      <h4>
+        <span>${m.month.replace('-','年')+'月'}</span>
+        ${statusTag}
+      </h4>
+      <div class="month-summary">
+        <span>配送 <span class="amt">${yuan(m.delivery)}</span></span>
+        <span>实收 <span class="amt" style="color:var(--green)">${yuan(m.received)}</span></span>
+      </div>
+    </div>
+    <div class="month-card-bd">
+      <div class="field-row">
+        <div class="field">
+          <label>配送金额（元）</label>
+          <input type="number" value="${fmt(m.delivery)||''}" onchange="updMonth('${entId}',${mi},'delivery',this.value)" placeholder="0" step="0.01">
+        </div>
+        <div class="field">
+          <label>实际收款（元）</label>
+          <input type="number" value="${fmt(m.received)||''}" onchange="updMonth('${entId}',${mi},'received',this.value)" placeholder="0" step="0.01">
+        </div>
+      </div>
+      <div class="field-row three">
+        <div class="field">
+          <label>首次配送日</label>
+          <input type="date" value="${m.startDate||''}" onchange="updMonth('${entId}',${mi},'startDate',this.value)">
+        </div>
+        <div class="field">
+          <label>末次配送日</label>
+          <input type="date" value="${m.endDate||''}" onchange="updMonth('${entId}',${mi},'endDate',this.value)">
+        </div>
+        <div class="field">
+          <label>预计结账日</label>
+          <input type="date" value="${m.dueDate||''}" onchange="updMonth('${entId}',${mi},'dueDate',this.value)">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>账单周期</label>
+          <select onchange="updMonth('${entId}',${mi},'cycle',this.value)">
+            <option value="月" ${m.cycle==='月'?'selected':''}>月结</option>
+            <option value="半月" ${m.cycle==='半月'?'selected':''}>半月结</option>
+            <option value="周" ${m.cycle==='周'?'selected':''}>周结</option>
+            <option value="次" ${m.cycle==='次'?'selected':''}>每次结</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>备注</label>
+          <input type="text" value="${esc(m.note||'')}" onchange="updMonth('${entId}',${mi},'note',this.value)" placeholder="备注">
+        </div>
+      </div>
+      <div style="text-align:right;margin-top:8px;">
+        <button class="btn xs danger" onclick="delMonth('${entId}',${mi})">删除此月记录</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleMonthCard(hd){
+  const bd = hd.nextElementSibling;
+  bd.classList.toggle('open');
+}
+
+function updMonth(entId, mi, field, value){
+  const c = D.corps.find(x=>x.id===entId);
+  if(c && c.months[mi]){
+    c.months[mi][field] = value;
+    save();
+    // Don't re-render entire list, just save
+  }
+}
+
+function openAddMonth(entId){
+  editingEntId = entId;
+  editingMonthIdx = -1;
+  const c = D.corps.find(x=>x.id===entId);
+  document.getElementById('modal-month-title').textContent = '添加月度记录 — '+c.name;
+  document.getElementById('new-month-month').value = thisMonth();
+  document.getElementById('new-month-delivery').value = '';
+  document.getElementById('new-month-start-date').value = '';
+  document.getElementById('new-month-end-date').value = '';
+  document.getElementById('new-month-cycle').value = '月';
+  document.getElementById('new-month-due').value = '';
+  document.getElementById('new-month-received').value = '';
+  document.getElementById('new-month-note').value = '';
+  openModal('modal-add-month');
+}
+
+function confirmAddMonth(){
+  const c = D.corps.find(x=>x.id===editingEntId);
+  if(!c) return;
+  if(!c.months) c.months=[];
+
+  const month = document.getElementById('new-month-month').value;
+  if(!month){alert('请选择月份');return;}
+
+  // Check if month already exists
+  const existing = c.months.findIndex(m=>m.month===month);
+  if(existing>=0){
+    if(!confirm('该月已有记录，是否覆盖？')) return;
+    c.months.splice(existing,1);
+  }
+
+  c.months.push({
+    month,
+    delivery: document.getElementById('new-month-delivery').value,
+    startDate: document.getElementById('new-month-start-date').value,
+    endDate: document.getElementById('new-month-end-date').value,
+    cycle: document.getElementById('new-month-cycle').value,
+    dueDate: document.getElementById('new-month-due').value,
+    received: document.getElementById('new-month-received').value,
+    note: document.getElementById('new-month-note').value
+  });
+
+  save();
+  closeModal('modal-add-month');
+  r1();
+}
+
+function delMonth(entId, mi){
+  if(!confirm('确定删除此月记录？')) return;
+  const c = D.corps.find(x=>x.id===entId);
+  if(c) c.months.splice(mi,1);
+  save(); r1();
+}
+
+function confirmAddEnt(){
+  const name = document.getElementById('new-ent-name').value.trim();
+  if(!name){alert('请输入企业名称');return;}
+  D.corps.push({
+    id: uid(),
+    name,
+    contact: document.getElementById('new-ent-contact').value.trim(),
+    phone: document.getElementById('new-ent-phone').value.trim(),
+    note: document.getElementById('new-ent-note').value.trim(),
+    months: []
+  });
+  save();
+  closeModal('modal-add-ent');
+  document.getElementById('new-ent-name').value='';
+  document.getElementById('new-ent-contact').value='';
+  document.getElementById('new-ent-phone').value='';
+  document.getElementById('new-ent-note').value='';
+  r1();
+}
+
+function delEnt(id){
+  const c = D.corps.find(x=>x.id===id);
+  if(!confirm('确定删除企业"'+c.name+'"及其所有月度记录？')) return;
+  D.corps = D.corps.filter(x=>x.id!==id);
+  save(); r1();
+}
+
+// ============================================================
+// 2. DELIVERY RECORDS (quick daily records)
+// ============================================================
+function r2(){
+  const el = document.getElementById('p2');
+  const allClients = [
+    ...D.corps.map(c=>({label:'🏢 '+c.name, val:c.name})),
+    ...D.schools.map(s=>({label:'🏫 '+s.name, val:s.name}))
+  ];
+
+  el.innerHTML = `
+    <div class="box">
+      <div class="box-hd">
+        <h3>每日配送记录</h3>
+        <button class="btn pri sm" onclick="addDelivery()">+ 添加记录</button>
+      </div>
+      <div class="fbar">
+        <label>月份：</label>
+        <input type="month" id="d-mf" value="${thisMonth()}" onchange="renderDelTable()" style="width:140px;">
+        <label>客户：</label>
+        <select id="d-cf" onchange="renderDelTable()" style="width:120px;">
+          <option value="">全部</option>
+          ${allClients.map(c=>`<option value="${c.val}">${c.label}</option>`).join('')}
+        </select>
+        <span id="d-sum" style="margin-left:auto;font-weight:600;"></span>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>日期</th><th>客户</th><th>配送内容</th><th>金额</th><th>收款</th><th>待收</th><th>备注</th><th>操作</th></tr></thead>
+          <tbody id="d-tb"></tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  renderDelTable();
+}
+
+function addDelivery(){
+  D.deliveries.unshift({
+    id: uid(),
+    date: today(),
+    client: '',
+    content: '',
+    amount: 0,
+    received: 0,
+    note: ''
+  });
+  save(); r2();
+}
+
+function renderDelTable(){
+  const tb = document.getElementById('d-tb');
+  if(!tb) return;
+  const mf = document.getElementById('d-mf').value;
+  const cf = document.getElementById('d-cf').value;
+
+  let rows = [...D.deliveries].sort((a,b)=>b.date.localeCompare(a.date));
+  if(mf) rows = rows.filter(d=>d.date.slice(0,7)===mf);
+  if(cf) rows = rows.filter(d=>d.client===cf);
+
+  let totAmt=0, totRec=0;
+  const allClients = [
+    ...D.corps.map(c=>c.name),
+    ...D.schools.map(s=>s.name)
+  ];
+
+  tb.innerHTML = rows.map(row=>{
+    const i = D.deliveries.findIndex(x=>x.id===row.id);
+    const pend = fmt(row.amount)-fmt(row.received);
+    totAmt+=fmt(row.amount); totRec+=fmt(row.received);
+    return `<tr>
+      <td><input type="date" value="${row.date}" onchange="D.deliveries[${i}].date=this.value;save();renderDelTable();" style="min-width:120px;"></td>
+      <td><input type="text" value="${esc(row.client)}" onchange="D.deliveries[${i}].client=this.value;save();" placeholder="客户名" list="cl-list" style="min-width:80px;"></td>
+      <td><input type="text" value="${esc(row.content)}" onchange="D.deliveries[${i}].content=this.value;save();" placeholder="内容" style="min-width:80px;"></td>
+      <td><input type="number" value="${fmt(row.amount)||''}" onchange="D.deliveries[${i}].amount=this.value;save();renderDelTable();" placeholder="0" style="min-width:70px;" step="0.01"></td>
+      <td><input type="number" value="${fmt(row.received)||''}" onchange="D.deliveries[${i}].received=this.value;save();renderDelTable();" placeholder="0" style="min-width:70px;" step="0.01"></td>
+      <td style="color:${pend>0?'var(--amber)':'var(--green)'};">${pend>0?yuan(pend):'✓'}</td>
+      <td><input type="text" value="${esc(row.note||'')}" onchange="D.deliveries[${i}].note=this.value;save();" placeholder="备注" style="min-width:60px;"></td>
+      <td><button class="btn xs danger" onclick="D.deliveries.splice(${i},1);save();r2();">删</button></td>
+    </tr>`;
+  }).join('');
+
+  // Datalist for client names
+  if(!document.getElementById('cl-list')){
+    const dl = document.createElement('datalist');
+    dl.id='cl-list';
+    allClients.forEach(c=>{const o=document.createElement('option');o.value=c;dl.appendChild(o);});
+    document.body.appendChild(dl);
+  }
+
+  const sum = document.getElementById('d-sum');
+  if(sum) sum.innerHTML=`配送 ${yuan(totAmt)} | 实收 <span style="color:var(--green)">${yuan(totRec)}</span> | 待收 <span style="color:var(--amber)">${yuan(totAmt-totRec)}</span>`;
+}
+
+// ============================================================
+// 3. PENDING PAYMENTS
+// ============================================================
+function r3(){
+  const el = document.getElementById('p3');
+  let pendingItems = [];
+
+  D.corps.forEach(c=>{
+    (c.months||[]).forEach(m=>{
+      const pend = fmt(m.delivery)-fmt(m.received);
+      if(pend>0){
+        pendingItems.push({
+          type:'企业',
+          client: c.name,
+          month: m.month,
+          delivery: fmt(m.delivery),
+          received: fmt(m.received),
+          pending: pend,
+          dueDate: m.dueDate||'',
+          isOverdue: m.dueDate && m.dueDate<today(),
+          entId: c.id,
+          monthIdx: (c.months||[]).indexOf(m)
+        });
+      }
+    });
+  });
+
+  D.schools.forEach(s=>{
+    (s.months||[]).forEach(m=>{
+      const pend = fmt(m.amount)-fmt(m.received);
+      if(pend>0){
+        pendingItems.push({
+          type:'学校',
+          client: s.name,
+          month: m.month,
+          delivery: fmt(m.amount),
+          received: fmt(m.received),
+          pending: pend,
+          dueDate: '',
+          isOverdue: false,
+          schId: s.id,
+          monthIdx: (s.months||[]).indexOf(m)
+        });
+      }
+    });
+  });
+
+  pendingItems.sort((a,b)=>{
+    if(a.isOverdue && !b.isOverdue) return -1;
+    if(!a.isOverdue && b.isOverdue) return 1;
+    return b.pending - a.pending;
+  });
+
+  const totalPend = pendingItems.reduce((s,i)=>s+i.pending,0);
+
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="lbl">待收笔数</div><div class="val amber">${pendingItems.length}</div></div>
+      <div class="stat"><div class="lbl">待收总额</div><div class="val amber">${yuan(totalPend)}</div></div>
+    </div>
+    <div class="box">
+      <div class="tw">
+        <table>
+          <thead><tr><th>状态</th><th>类型</th><th>客户</th><th>月份</th><th>配送</th><th>已收</th><th>待收</th><th>预计结账</th><th>操作</th></tr></thead>
+          <tbody>
+          ${pendingItems.length?pendingItems.map(p=>`
+            <tr>
+              <td>${p.isOverdue?'<span class="tag overdue">逾期</span>':'<span class="tag pending">待收</span>'}</td>
+              <td>${p.type}</td>
+              <td style="font-weight:600;">${esc(p.client)}</td>
+              <td>${p.month.replace('-','年')+'月'}</td>
+              <td>${yuan(p.delivery)}</td>
+              <td style="color:var(--green)">${yuan(p.received)}</td>
+              <td style="color:var(--amber);font-weight:600;">${yuan(p.pending)}</td>
+              <td>${p.dueDate||'—'}</td>
+              <td><button class="btn xs pri" onclick="markPaid('${p.entId||''}','${p.schId||''}',${p.monthIdx})">标记已收</button></td>
+            </tr>
+          `).join(''):`<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px;">暂无待收款项 🎉</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function markPaid(entId, schId, monthIdx){
+  if(entId){
+    const c = D.corps.find(x=>x.id===entId);
+    if(c && c.months[monthIdx]){
+      c.months[monthIdx].received = c.months[monthIdx].delivery;
+    }
+  } else if(schId){
+    const s = D.schools.find(x=>x.id===schId);
+    if(s && s.months[monthIdx]){
+      s.months[monthIdx].received = s.months[monthIdx].amount;
+    }
+  }
+  save(); r3();
+}
+
+// ============================================================
+// 4. SCHOOLS
+// ============================================================
+function r4(){
+  const el = document.getElementById('p4');
+  let totalAmt=0, totalRec=0;
+  D.schools.forEach(s=>{
+    (s.months||[]).forEach(m=>{
+      totalAmt+=fmt(m.amount);
+      totalRec+=fmt(m.received);
+    });
+  });
+
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="lbl">学校数</div><div class="val">${D.schools.length}</div></div>
+      <div class="stat"><div class="lbl">累计金额</div><div class="val">${yuan(totalAmt)}</div></div>
+      <div class="stat"><div class="lbl">累计实收</div><div class="val green">${yuan(totalRec)}</div></div>
+      <div class="stat"><div class="lbl">待收</div><div class="val amber">${yuan(totalAmt-totalRec)}</div></div>
+    </div>
+    <div style="margin-bottom:14px;text-align:right;">
+      <button class="btn pri" onclick="addSchool()">+ 添加学校</button>
+    </div>
+    <div id="sch-list"></div>
+  `;
+  renderSchList();
+}
+
+function addSchool(){
+  const name = prompt('输入学校名称：');
+  if(!name) return;
+  D.schools.push({id:uid(),name:name.trim(),contact:'',months:[]});
+  save(); r4();
+}
+
+function renderSchList(){
+  const el = document.getElementById('sch-list');
+  if(!el) return;
+  if(!D.schools.length){
+    el.innerHTML='<div class="box"><div class="box-bd" style="text-align:center;color:var(--muted);padding:30px;">暂无学校</div></div>';
+    return;
+  }
+
+  el.innerHTML = D.schools.map((s,si)=>{
+    const months = (s.months||[]).sort((a,b)=>b.month.localeCompare(a.month));
+    let tot=0,rec=0;
+    months.forEach(m=>{tot+=fmt(m.amount);rec+=fmt(m.received);});
+    return `
+    <div class="ent-card">
+      <div class="ent-hd" style="background:linear-gradient(135deg,var(--blue-light),var(--card));">
+        <h3>🏫 ${esc(s.name)}</h3>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" onclick="addSchMonth('${s.id}')">+ 添加月记录</button>
+          <button class="btn xs danger" onclick="D.schools.splice(${si},1);save();r4();">删除</button>
+        </div>
+      </div>
+      <div class="ent-stats">
+        <div class="ent-stat"><div class="lbl">累计金额</div><div class="val">${yuan(tot)}</div></div>
+        <div class="ent-stat"><div class="lbl">累计实收</div><div class="val" style="color:var(--green)">${yuan(rec)}</div></div>
+        <div class="ent-stat"><div class="lbl">待收</div><div class="val" style="color:var(--amber)">${yuan(tot-rec)}</div></div>
+      </div>
+      ${months.length?months.map((m,mi)=>{
+        const pend=fmt(m.amount)-fmt(m.received);
+        return `
+        <div style="padding:10px 14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span style="font-weight:600;font-size:13px;">${m.month.replace('-','年')+'月'}</span>
+            ${pend<=0?'<span class="tag settled">已结清</span>':'<span class="tag pending">待收 '+yuan(pend)+'</span>'}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+            <span>金额: <input type="number" value="${fmt(m.amount)||''}" onchange="D.schools[${si}].months[${mi}].amount=this.value;save();r4();" style="width:80px;border:1px solid var(--border);border-radius:4px;padding:3px 6px;" step="0.01"></span>
+            <span>实收: <input type="number" value="${fmt(m.received)||''}" onchange="D.schools[${si}].months[${mi}].received=this.value;save();r4();" style="width:80px;border:1px solid var(--border);border-radius:4px;padding:3px 6px;" step="0.01"></span>
+            <button class="btn xs danger" onclick="D.schools[${si}].months.splice(${mi},1);save();r4();">删</button>
+          </div>
+        </div>`;
+      }).join(''):`<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">暂无月度记录</div>`}
+    </div>`;
+  }).join('');
+}
+
+function addSchMonth(schId){
+  const s = D.schools.find(x=>x.id===schId);
+  if(!s) return;
+  if(!s.months) s.months=[];
+  const month = prompt('输入月份（如 2025-03）：', thisMonth());
+  if(!month) return;
+  s.months.push({month, amount:0, received:0, note:''});
+  save(); r4();
+}
+
+// ============================================================
+// 5. EXTERNAL DEBTS
+// ============================================================
+function r5(){
+  const el = document.getElementById('p5');
+  let totalDebt=0, totalPaid=0;
+  D.debts.forEach(d=>{totalDebt+=fmt(d.total);totalPaid+=fmt(d.paid);});
+
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="lbl">供应商数</div><div class="val">${D.debts.length}</div></div>
+      <div class="stat"><div class="lbl">总欠款</div><div class="val red">${yuan(totalDebt)}</div></div>
+      <div class="stat"><div class="lbl">已还</div><div class="val green">${yuan(totalPaid)}</div></div>
+      <div class="stat"><div class="lbl">剩余</div><div class="val amber">${yuan(totalDebt-totalPaid)}</div></div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><h3>供应商列表</h3><button class="btn pri sm" onclick="D.debts.unshift({id:uid(),name:'',total:0,paid:0,lastPayDate:'',note:''});save();r5();">+ 添加</button></div>
+      <div class="tw"><table>
+        <thead><tr><th>姓名/商户</th><th>欠款总额</th><th>已还金额</th><th>剩余</th><th>最近还款日</th><th>备注</th><th>操作</th></tr></thead>
+        <tbody>${D.debts.map((d,i)=>`<tr>
+          <td><input type="text" value="${esc(d.name)}" onchange="D.debts[${i}].name=this.value;save();" placeholder="姓名"></td>
+          <td><input type="number" value="${fmt(d.total)||''}" onchange="D.debts[${i}].total=this.value;save();r5();" placeholder="0" step="0.01"></td>
+          <td><input type="number" value="${fmt(d.paid)||''}" onchange="D.debts[${i}].paid=this.value;save();r5();" placeholder="0" step="0.01"></td>
+          <td style="font-weight:600;color:var(--amber);">${yuan(fmt(d.total)-fmt(d.paid))}</td>
+          <td><input type="date" value="${d.lastPayDate||''}" onchange="D.debts[${i}].lastPayDate=this.value;save();"></td>
+          <td><input type="text" value="${esc(d.note||'')}" onchange="D.debts[${i}].note=this.value;save();" placeholder="备注"></td>
+          <td><button class="btn xs danger" onclick="D.debts.splice(${i},1);save();r5();">删</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+  `;
+}
+
+// ============================================================
+// 6. NZG DEBTS
+// ============================================================
+function r6(){
+  const el = document.getElementById('p6');
+  let total=0,paid=0;
+  D.nzgDebts.forEach(d=>{total+=fmt(d.total);paid+=fmt(d.paid);});
+
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="lbl">负债笔数</div><div class="val">${D.nzgDebts.length}</div></div>
+      <div class="stat"><div class="lbl">总负债</div><div class="val red">${yuan(total)}</div></div>
+      <div class="stat"><div class="lbl">已还</div><div class="val green">${yuan(paid)}</div></div>
+      <div class="stat"><div class="lbl">剩余</div><div class="val amber">${yuan(total-paid)}</div></div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><h3>那志刚负债明细</h3><button class="btn pri sm" onclick="D.nzgDebts.unshift({id:uid(),type:'信用卡',name:'',total:0,paid:0,monthly:0,dueDate:'',note:''});save();r6();">+ 添加</button></div>
+      <div class="tw"><table>
+        <thead><tr><th>类型</th><th>名称</th><th>总额</th><th>已还</th><th>剩余</th><th>月还款</th><th>到期日</th><th>备注</th><th>操作</th></tr></thead>
+        <tbody>${D.nzgDebts.map((d,i)=>`<tr>
+          <td><select onchange="D.nzgDebts[${i}].type=this.value;save();" style="min-width:70px;">
+            <option ${d.type==='信用卡'?'selected':''}>信用卡</option>
+            <option ${d.type==='网贷'?'selected':''}>网贷</option>
+            <option ${d.type==='借款'?'selected':''}>借款</option>
+            <option ${d.type==='其他'?'selected':''}>其他</option>
+          </select></td>
+          <td><input type="text" value="${esc(d.name)}" onchange="D.nzgDebts[${i}].name=this.value;save();" placeholder="名称"></td>
+          <td><input type="number" value="${fmt(d.total)||''}" onchange="D.nzgDebts[${i}].total=this.value;save();r6();" placeholder="0" step="0.01"></td>
+          <td><input type="number" value="${fmt(d.paid)||''}" onchange="D.nzgDebts[${i}].paid=this.value;save();r6();" placeholder="0" step="0.01"></td>
+          <td style="font-weight:600;color:var(--amber);">${yuan(fmt(d.total)-fmt(d.paid))}</td>
+          <td><input type="number" value="${fmt(d.monthly)||''}" onchange="D.nzgDebts[${i}].monthly=this.value;save();" placeholder="0" step="0.01"></td>
+          <td><input type="date" value="${d.dueDate||''}" onchange="D.nzgDebts[${i}].dueDate=this.value;save();"></td>
+          <td><input type="text" value="${esc(d.note||'')}" onchange="D.nzgDebts[${i}].note=this.value;save();" placeholder="备注"></td>
+          <td><button class="btn xs danger" onclick="D.nzgDebts.splice(${i},1);save();r6();">删</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+  `;
+}
+
+// ============================================================
+// 7. MY LOANS
+// ============================================================
+function r7(){
+  const el = document.getElementById('p7');
+  let total=0,paid=0;
+  D.myLoans.forEach(d=>{total+=fmt(d.total);paid+=fmt(d.paid);});
+
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="lbl">贷款笔数</div><div class="val">${D.myLoans.length}</div></div>
+      <div class="stat"><div class="lbl">总贷款</div><div class="val red">${yuan(total)}</div></div>
+      <div class="stat"><div class="lbl">已还</div><div class="val green">${yuan(paid)}</div></div>
+      <div class="stat"><div class="lbl">剩余</div><div class="val amber">${yuan(total-paid)}</div></div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><h3>我方贷款明细</h3><button class="btn pri sm" onclick="D.myLoans.unshift({id:uid(),type:'信用卡',name:'',total:0,paid:0,monthly:0,rate:'',dueDate:'',note:''});save();r7();">+ 添加</button></div>
+      <div class="tw"><table>
+        <thead><tr><th>类型</th><th>名称</th><th>总额</th><th>已还</th><th>剩余</th><th>月还</th><th>利率%</th><th>到期日</th><th>备注</th><th>操作</th></tr></thead>
+        <tbody>${D.myLoans.map((d,i)=>`<tr>
+          <td><select onchange="D.myLoans[${i}].type=this.value;save();" style="min-width:70px;">
+            <option ${d.type==='信用卡'?'selected':''}>信用卡</option>
+            <option ${d.type==='网贷'?'selected':''}>网贷</option>
+            <option ${d.type==='银行贷款'?'selected':''}>银行贷款</option>
+            <option ${d.type==='借出款'?'selected':''}>借出款</option>
+            <option ${d.type==='其他'?'selected':''}>其他</option>
+          </select></td>
+          <td><input type="text" value="${esc(d.name)}" onchange="D.myLoans[${i}].name=this.value;save();" placeholder="名称"></td>
+          <td><input type="number" value="${fmt(d.total)||''}" onchange="D.myLoans[${i}].total=this.value;save();r7();" placeholder="0" step="0.01"></td>
+          <td><input type="number" value="${fmt(d.paid)||''}" onchange="D.myLoans[${i}].paid=this.value;save();r7();" placeholder="0" step="0.01"></td>
+          <td style="font-weight:600;color:var(--amber);">${yuan(fmt(d.total)-fmt(d.paid))}</td>
+          <td><input type="number" value="${fmt(d.monthly)||''}" onchange="D.myLoans[${i}].monthly=this.value;save();" placeholder="0" step="0.01"></td>
+          <td><input type="number" value="${d.rate||''}" onchange="D.myLoans[${i}].rate=this.value;save();" placeholder="%" step="0.01"></td>
+          <td><input type="date" value="${d.dueDate||''}" onchange="D.myLoans[${i}].dueDate=this.value;save();"></td>
+          <td><input type="text" value="${esc(d.note||'')}" onchange="D.myLoans[${i}].note=this.value;save();" placeholder="备注"></td>
+          <td><button class="btn xs danger" onclick="D.myLoans.splice(${i},1);save();r7();">删</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+  `;
+}
+
+// ============================================================
+// 8. OPERATING COSTS
+// ============================================================
+function r8(){
+  const el = document.getElementById('p8');
+  let monthlyTotal=0;
+  D.costs.forEach(c=>{
+    const a=fmt(c.amount);
+    if(c.cycle==='月') monthlyTotal+=a;
+    else if(c.cycle==='年') monthlyTotal+=a/12;
+    else if(c.cycle==='季') monthlyTotal+=a/3;
+  });
+
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="lbl">成本项</div><div class="val">${D.costs.length}</div></div>
+      <div class="stat"><div class="lbl">月均成本</div><div class="val red">${yuan(monthlyTotal)}</div></div>
+      <div class="stat"><div class="lbl">年成本</div><div class="val red">${yuan(monthlyTotal*12)}</div></div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><h3>运营成本</h3><button class="btn pri sm" onclick="D.costs.push({id:uid(),name:'',amount:0,cycle:'月',note:''});save();r8();">+ 添加</button></div>
+      <div class="tw"><table>
+        <thead><tr><th>项目</th><th>金额（元）</th><th>周期</th><th>月均</th><th>备注</th><th>操作</th></tr></thead>
+        <tbody>${D.costs.map((c,i)=>{
+          const a=fmt(c.amount);
+          const mo = c.cycle==='月'?a:c.cycle==='年'?a/12:c.cycle==='季'?a/3:a;
+          return `<tr>
+          <td><input type="text" value="${esc(c.name)}" onchange="D.costs[${i}].name=this.value;save();" placeholder="项目名"></td>
+          <td><input type="number" value="${a||''}" onchange="D.costs[${i}].amount=this.value;save();r8();" placeholder="0" step="0.01"></td>
+          <td><select onchange="D.costs[${i}].cycle=this.value;save();r8();" style="min-width:60px;">
+            <option ${c.cycle==='月'?'selected':''}>月</option>
+            <option ${c.cycle==='季'?'selected':''}>季</option>
+            <option ${c.cycle==='年'?'selected':''}>年</option>
+          </select></td>
+          <td style="color:var(--muted);">${yuan(mo)}/月</td>
+          <td><input type="text" value="${esc(c.note||'')}" onchange="D.costs[${i}].note=this.value;save();" placeholder="备注"></td>
+          <td><button class="btn xs danger" onclick="D.costs.splice(${i},1);save();r8();">删</button></td>
+        </tr>`;}).join('')}</tbody>
+      </table></div>
+    </div>
+  `;
+}
+
+// ============================================================
+// EXPORT / IMPORT
+// ============================================================
+function exportData(){
+  const blob = new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '许小莓财务备份_'+today()+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importData(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try{
+      const imported = JSON.parse(ev.target.result);
+      if(confirm('导入将覆盖当前数据，确定继续？')){
+        D = Object.assign(defaultData(), imported);
+        save();
+        renderAll();
+        alert('导入成功！');
+      }
+    }catch(err){alert('文件格式错误');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// ============================================================
+// UTILITY
+// ============================================================
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ============================================================
+// INIT
+// ============================================================
+load();
+renderAll();
+
+// Init cloud sync
+(function initSync(){
+  // Check URL params first (for shared links)
+  const params = new URLSearchParams(window.location.search);
+  if(params.get('sb_url') && params.get('sb_key')){
+    setSyncConfig(decodeURIComponent(params.get('sb_url')), decodeURIComponent(params.get('sb_key')));
+    // Clean URL
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+  const cfg = getSyncConfig();
+  if(cfg){
+    document.getElementById('cfg-url').value = cfg.url;
+    document.getElementById('cfg-key').value = cfg.key;
+    cloudLoad();
+    // Auto-refresh from cloud every 30 seconds
+    setInterval(()=>{
+      if(!isSyncing) cloudLoad();
+    }, 30000);
+  }
+})();
+
+// Generate shareable link with config embedded
+function getShareLink(){
+  const cfg = getSyncConfig();
+  if(!cfg){ alert('请先配置云同步'); return; }
+  const base = window.location.origin + window.location.pathname;
+  const link = base + '?sb_url=' + encodeURIComponent(cfg.url) + '&sb_key=' + encodeURIComponent(cfg.key);
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(link).then(()=>alert('分享链接已复制！发给同事打开即可自动连接云同步。'));
+  } else {
+    prompt('复制以下链接发给同事：', link);
+  }
+}
+</script>
+</body>
+</html>
